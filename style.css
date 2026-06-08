@@ -1,0 +1,827 @@
+/* ==========================================================================
+   지능형 멀티오믹스 통합 분석 대시보드 - 프리미엄 디자인 시스템
+   ========================================================================== */
+
+/* 1. 디자인 시스템 변수 정의 (CSS Custom Properties) */
+:root {
+  /* HSL 기반 세련된 컬러 펠레트 */
+  --bg-base: hsl(222, 47%, 6%);             /* 극도로 짙은 밤색/남색 계열의 배경색 */
+  --bg-panel: hsla(223, 33%, 12%, 0.7);     /* 글래스모피즘 효과를 입힌 투명 패널 색 */
+  --bg-panel-hover: hsla(223, 33%, 15%, 0.85); /* 마우스 호버 시의 밝아진 패널 색 */
+  --bg-card: hsla(223, 33%, 16%, 0.5);      /* 카드 요소 배경색 */
+  
+  /* 포인트 및 차트 컬러 (네온 톤) */
+  --color-rna: hsl(14, 100%, 63%);          /* Coral Red: 유전체(RNA-seq) 포인트 컬러 */
+  --color-protein: hsl(190, 100%, 50%);      /* Neon Cyan: 단백질체 포인트 컬러 */
+  --color-accent: hsl(272, 85%, 65%);       /* Purple/Indigo: AI 분석 및 하이라이트 액센트 */
+  --color-accent-rgb: 168, 85, 247;
+  
+  /* 상태 및 시스템 색상 */
+  --color-success: hsl(142, 70%, 45%);
+  --color-warning: hsl(48, 96%, 53%);
+  --color-danger: hsl(350, 89%, 60%);
+  --color-text-primary: hsl(0, 0%, 95%);
+  --color-text-secondary: hsl(220, 14%, 75%);
+  --color-text-muted: hsl(220, 10%, 55%);
+  
+  /* 테두리 및 디바이더 */
+  --border-color: hsla(220, 20%, 20%, 0.5);
+  --border-glow: hsla(272, 85%, 65%, 0.2);
+  
+  /* 반응형 트랜지션 타이밍 */
+  --transition-speed: 0.3s;
+  --transition-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  
+  /* 글래스모피즘 블러 강도 */
+  --blur-amount: 16px;
+}
+
+/* 2. 전역 스타일 초기화 및 기본 렌더링 최적화 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 타이틀용 서체 Outfit 적용 */
+h1, h2, h3, h4, .section-title, .gene-main-badge {
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* 3. 배경 네온 광원 오라 (Glow Orbs) 애니메이션 효과 */
+.glow-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.15;
+  mix-blend-mode: screen;
+  animation: floatOrb 20s infinite alternate ease-in-out;
+}
+
+.orb-1 {
+  top: -10%;
+  left: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 70%);
+}
+
+.orb-2 {
+  bottom: -10%;
+  right: -10%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle, var(--color-protein) 0%, transparent 70%);
+  animation-delay: -5s;
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(5%, 10%) scale(1.1); }
+  100% { transform: translate(-5%, -5%) scale(0.95); }
+}
+
+/* 4. 레이아웃 구조 설계 (App Container & Header) */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 1.5rem;
+  max-width: 1800px;
+  margin: 0 auto;
+  gap: 1.5rem;
+}
+
+.main-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--bg-panel);
+  backdrop-filter: blur(var(--blur-amount));
+  border: 1px border-color solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.logo-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--color-protein);
+  animation: rotateDna 8s linear infinite;
+}
+
+@keyframes rotateDna {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.main-header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--color-text-primary) 30%, var(--color-protein) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.main-header .subtitle {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+/* 실시간 엔진 활성화 뱃지 */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: hsla(142, 70%, 45%, 0.15);
+  color: var(--color-success);
+  border: 1px solid hsla(142, 70%, 45%, 0.3);
+}
+
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-success);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.6; }
+}
+
+/* 5. 3단 대시보드 그리드 시스템 */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr 380px;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+/* 공통 패널 구조 (글래스모피즘) */
+.panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(var(--blur-amount));
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+}
+
+.panel:hover {
+  border-color: hsla(272, 85%, 65%, 0.25);
+  box-shadow: 0 8px 32px 0 rgba(168, 85, 247, 0.08);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.75rem;
+}
+
+.panel-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-protein);
+}
+
+.icon-glow {
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 8px var(--color-accent));
+}
+
+.panel-header h2 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* 6. 좌측 패널 (오믹스 데이터 관리) 스타일 */
+.upload-section {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+}
+
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.file-drop-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+  border: 2px dashed var(--border-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition-speed);
+  text-align: center;
+}
+
+.file-drop-zone:hover {
+  border-color: var(--color-protein);
+  background: hsla(190, 100%, 50%, 0.04);
+}
+
+.file-drop-zone.active {
+  border-color: var(--color-success);
+  background: hsla(142, 70%, 45%, 0.08);
+}
+
+.file-drop-zone i {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.file-drop-zone span {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.file-input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* 버튼 스타일링 */
+.button-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all var(--transition-speed) var(--transition-bounce);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-accent) 0%, hsl(280, 85%, 55%) 100%);
+  color: white;
+  box-shadow: 0 4px 12px hsla(272, 85%, 65%, 0.25);
+}
+
+.btn-primary:not(:disabled):hover {
+  box-shadow: 0 4px 16px hsla(272, 85%, 65%, 0.4);
+  filter: brightness(1.1);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background: var(--border-color);
+  color: var(--color-text-primary);
+}
+
+/* 테이블 영역 */
+.gene-table-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0; /* 테이블 스크롤 바인딩용 필수 속성 */
+}
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.count-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 12px;
+  background: hsla(190, 100%, 50%, 0.15);
+  color: var(--color-protein);
+  border: 1px solid hsla(190, 100%, 50%, 0.3);
+}
+
+.table-container {
+  overflow-y: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: hsla(223, 33%, 8%, 0.5);
+  flex: 1;
+}
+
+/* 테이블 내부 스크롤바 커스텀 */
+.table-container::-webkit-scrollbar {
+  width: 6px;
+}
+.table-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+.table-container::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+.table-container::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+.gene-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+.gene-table th {
+  position: sticky;
+  top: 0;
+  background: hsl(223, 33%, 10%);
+  padding: 0.75rem 0.8rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--border-color);
+  z-index: 1;
+}
+
+.gene-table td {
+  padding: 0.75rem 0.8rem;
+  border-bottom: 1px solid hsla(220, 20%, 20%, 0.3);
+  color: var(--color-text-primary);
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.gene-table tbody tr {
+  transition: background var(--transition-speed);
+}
+
+.gene-table tbody tr:hover {
+  background: hsla(190, 100%, 50%, 0.05);
+}
+
+.gene-table tbody tr.selected {
+  background: hsla(272, 85%, 65%, 0.15);
+  font-weight: 600;
+}
+
+.gene-table tbody tr.selected td:first-child {
+  color: var(--color-accent);
+  border-left: 3px solid var(--color-accent);
+}
+
+.loading-row {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+/* 7. 중앙 패널 (시각화 차트) 스타일 */
+.panel-center {
+  display: grid;
+  grid-template-rows: 1.2fr 1fr;
+  gap: 1.5rem;
+}
+
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: all var(--transition-speed);
+  position: relative;
+  overflow: hidden;
+}
+
+.chart-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: transparent;
+  transition: background var(--transition-speed);
+}
+
+.chart-card:hover {
+  border-color: var(--border-color);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.primary-chart-card:hover::before {
+  background: linear-gradient(90deg, var(--color-rna), var(--color-protein));
+}
+
+.secondary-chart-card:hover::before {
+  background: var(--color-accent);
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.chart-tag {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  display: inline-block;
+  margin-bottom: 0.2rem;
+}
+
+.chart-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.chart-legend-custom {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend-color {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legend-color.rna { background-color: var(--color-rna); }
+.legend-color.protein { background-color: var(--color-protein); }
+
+.chart-wrapper {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+
+/* 8. 우측 패널 (AI & 생물학적 기작 매핑) 스타일 */
+.mechanism-card {
+  background: hsla(223, 33%, 8%, 0.6);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* 스크롤바 커스텀 */
+.mechanism-card::-webkit-scrollbar {
+  width: 6px;
+}
+.mechanism-card::-webkit-scrollbar-track {
+  background: transparent;
+}
+.mechanism-card::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+/* 유전자 프로필 헤더 */
+.gene-profile-header {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 1rem;
+}
+
+.gene-badge-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.gene-main-badge {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: transparent;
+  background: linear-gradient(135deg, var(--color-text-primary) 30%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.2));
+}
+
+.gene-category {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: hsla(272, 85%, 65%, 0.15);
+  color: var(--color-accent);
+  border: 1px solid hsla(272, 85%, 65%, 0.3);
+}
+
+.gene-profile-header h4 {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+/* 메타 섹션 디자인 */
+.meta-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.meta-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.meta-section-title i {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-accent);
+}
+
+.meta-section-title.text-pubmed i {
+  color: var(--color-protein);
+}
+
+/* KEGG 뱃지 컨테이너 */
+.kegg-badge-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.kegg-badge {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: hsla(190, 100%, 50%, 0.08);
+  color: var(--color-protein);
+  border: 1px solid hsla(190, 100%, 50%, 0.2);
+  transition: all var(--transition-speed);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.kegg-badge:hover {
+  background: hsla(190, 100%, 50%, 0.2);
+  transform: translateY(-2px);
+}
+
+/* 작용 기작 리스트 */
+.mechanism-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.mechanism-list li {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  position: relative;
+  padding-left: 1rem;
+  line-height: 1.4;
+}
+
+.mechanism-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+}
+
+/* PubMed 인용 정보 박스 */
+.citation-section {
+  margin-top: auto; /* 푸터 쪽으로 밀착 */
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.citation-box {
+  background: hsla(223, 33%, 4%, 0.5);
+  border: 1px dashed var(--border-color);
+  border-radius: 10px;
+  padding: 0.85rem;
+}
+
+.citation-box p {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+
+.citation-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.citation-link {
+  font-size: 0.75rem;
+  color: var(--color-protein);
+  text-decoration: none;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color var(--transition-speed);
+}
+
+.citation-link:hover {
+  color: hsl(190, 100%, 65%);
+  text-decoration: underline;
+}
+
+.citation-link i {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+/* 9. 하단 푸터 (Footer) */
+.main-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--bg-panel);
+  backdrop-filter: blur(var(--blur-amount));
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.footer-links a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color var(--transition-speed);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.footer-links a:hover {
+  color: var(--color-protein);
+}
+
+.footer-links a i {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.separator {
+  color: var(--border-color);
+}
+
+/* 10. 반응형 미디어 쿼리 (Responsive Layout) */
+@media (max-width: 1400px) {
+  .dashboard-grid {
+    grid-template-columns: 320px 1fr;
+    grid-template-rows: auto auto;
+  }
+  
+  .panel-right {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+  
+  .panel-left, .panel-center, .panel-right {
+    grid-column: span 1;
+  }
+  
+  .app-container {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+  
+  .main-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .main-footer {
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+  }
+}

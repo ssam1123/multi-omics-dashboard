@@ -1,0 +1,114 @@
+{
+  "TP53": {
+    "gene": "TP53",
+    "fullName": "Tumor Protein p53",
+    "category": "암 억제 유전자 (Tumor Suppressor)",
+    "keggPathways": [
+      {
+        "id": "hsa04115",
+        "name": "p53 signaling pathway (p53 신호 전달 경로)"
+      },
+      {
+        "id": "hsa05200",
+        "name": "Pathways in cancer (암에서의 신호 경로)"
+      }
+    ],
+    "summary": "p53 단백질을 암호화하는 TP53 유전자는 '게놈의 수호자(Guardian of the Genome)'로 잘 알려져 있습니다. 세포가 DNA 손상, 산화 스트레스, 발암 유전자 활성화 등 다양한 스트레스 신호를 받으면 p53이 즉각 활성화되어 유전자 전사를 조절합니다.",
+    "mechanisms": [
+      "세포 주기 정지(Cell Cycle Arrest): 세포 분열을 일시적으로 멈추어 손상된 DNA를 복구할 시간을 확보합니다.",
+      "세포 노화(Cellular Senescence): 복구가 불가능할 정도로 손상된 세포를 영구적인 성장 정지 상태로 만듭니다.",
+      "세포 사멸(Apoptosis): 손상이 극심한 경우 프로그램된 세포 사멸을 유도하여 암세포로 변형되는 것을 원천 차단합니다.",
+      "대사 및 면역 조절: 최근 연구에서는 페로프토시스(Ferroptosis), 자가포식(Autophagy) 및 암세포의 면역 회피 억제 등 다양한 비정형적 역할이 밝혀지고 있습니다."
+    ],
+    "pubmedCitations": "PubMed에서 'TP53 tumor suppressor mechanisms' 또는 'p53 drug discovery'를 검색하여 최신 표적 항암제 연구 동향을 확인할 수 있습니다. 특히 돌연변이 p53의 기능을 정상으로 회복시키거나 기능을 억제하는 신약 후보 물질 연구가 활발합니다."
+  },
+  "BRCA1": {
+    "gene": "BRCA1",
+    "fullName": "Breast Cancer Susceptibility Gene 1",
+    "category": "암 억제 및 유전자 복구 (DNA Repair / Tumor Suppressor)",
+    "keggPathways": [
+      {
+        "id": "hsa03440",
+        "name": "Homologous recombination (상동 재조합 복구 경로)"
+      },
+      {
+        "id": "hsa05224",
+        "name": "Breast cancer (유방암 관련 경로)"
+      }
+    ],
+    "summary": "BRCA1은 유전체 안정성을 유지하는 데 필수적인 다기능 암 억제 단백질입니다. 특히 DNA 이중나선 절단(Double-strand break)과 같은 심각한 DNA 손상이 발생했을 때 정확한 복구를 유도하는 핵심 역할을 수행합니다.",
+    "mechanisms": [
+      "상동 재조합 복구(Homologous Recombination): 자매 염색분체를 주형으로 삼아 완벽하게 DNA를 복구하여 돌연변이 유발을 막습니다.",
+      "게놈 감시 복합체(BASC) 활성화: DNA 손상을 신속하게 감지하는 다백질 복합체의 핵심 스캐폴드(뼈대)로 작용합니다.",
+      "세포 주기 검문소 제어: 손상된 유전자가 복구되기 전까지 세포가 함부로 분열하지 못하도록 억제합니다.",
+      "유비퀴틴 연결효소(E3 Ubiquitin Ligase) 활성: RING-finger 도메인을 통해 단백질 분해 및 DNA 복구 인자 유도 신호를 매개합니다."
+    ],
+    "pubmedCitations": "PubMed에서 'BRCA1 homologous recombination pathway' 또는 'PARP inhibitors BRCA1 mutation'을 검색하면, 유전적 BRCA1 결핍 암 환자에게 효과적인 PARP 저해제(예: Olaparib)의 작용 기작과 내성 극복에 대한 최신 논문을 찾을 수 있습니다."
+  },
+  "EGFR": {
+    "gene": "EGFR",
+    "fullName": "Epidermal Growth Factor Receptor (ErbB-1 / HER1)",
+    "category": "세포 성장 수용체 (Receptor Tyrosine Kinase / Oncogene)",
+    "keggPathways": [
+      {
+        "id": "hsa04012",
+        "name": "ErbB signaling pathway (ErbB 신호 전달 경로)"
+      },
+      {
+        "id": "hsa01521",
+        "name": "EGFR tyrosine kinase inhibitor resistance (EGFR TKI 내성 경로)"
+      }
+    ],
+    "summary": "EGFR은 세포막을 관통하는 수용체 타이로신 키나아제로, 정상 세포의 분화, 증식, 생존을 조절하는 성장 인자 수용체입니다. 하지만 비소세포폐암(NSCLC)이나 교모세포종 등 다양한 암종에서 이 유전자가 비정상적으로 활성화되어 암을 유발합니다.",
+    "mechanisms": [
+      "성장 신호 전달: 리간드 결합 후 수용체가 이합체(Dimer)를 형성하여 하위 MAPK, PI3K-Akt, JAK-STAT 경로를 강력히 자극합니다.",
+      "세포 이동 및 침윤: 세포 골격 재구성을 유도하여 암세포의 전이와 주변 조직 침윤을 촉진합니다.",
+      "표적 치료제 내성: 암세포가 1, 2세대 표적 치료제(TKI)를 우회하기 위해 T790M 등의 2차 돌연변이를 획득하거나 Met 등 다른 우회 경로를 활성화합니다."
+    ],
+    "pubmedCitations": "PubMed에서 'EGFR tyrosine kinase inhibitor resistance mechanisms' 또는 'EGFR non-canonical functions'를 검색하면, 표적 항암제 내성 극복을 위한 3, 4세대 치료제 개발 동향 및 에너지 대사 조절 등 EGFR의 새로운 기능에 관한 문헌들을 찾아볼 수 있습니다."
+  },
+  "MYC": {
+    "gene": "MYC",
+    "fullName": "Proto-oncogene c-Myc",
+    "category": "전사 인자 및 발암 유전자 (Transcription Factor / Oncogene)",
+    "keggPathways": [
+      {
+        "id": "hsa04550",
+        "name": "Signaling pathways regulating pluripotency of stem cells (줄기세포 다능성 조절 경로)"
+      },
+      {
+        "id": "hsa05230",
+        "name": "Central carbon metabolism in cancer (암의 탄소 대사 조절 경로)"
+      }
+    ],
+    "summary": "MYC은 세포의 증식, 성장, 대사, 분화 등 게놈 전체 수준(약 15%의 유전자)의 전사를 총괄하는 마스터 조절자(전사 인자)입니다. 대다수의 인체 암에서 비정상적으로 과발현되어 암세포가 지치지 않고 분열하도록 유도합니다.",
+    "mechanisms": [
+      "MAX와의 이합체 형성: MAX 단백질과 결합하여 DNA의 E-box 서열에 붙은 후 전사를 폭발적으로 촉진합니다.",
+      "암세포 대사 리프로그래밍(Warburg Effect): 포도당 및 글루타민 흡수를 극대화하여 암세포가 초고속 성장하는 데 필요한 에너지와 유기물을 공급합니다.",
+      "면역 회피(Immune Evasion): 암세포 표면의 면역관문 수용체(PD-L1, CD47) 발현을 유도하여 면역세포 공격을 피하게 만듭니다."
+    ],
+    "pubmedCitations": "PubMed에서 'MYC oncogene cancer metabolism' 또는 'targeting MYC undruggable'을 검색하면, 전통적으로 약물 표적으로 삼기 어렵다고 여겨진(Undruggable) MYC을 저해하기 위해 시도되는 단백질-단백질 상호작용 억제 및 후성유전학적 표적 치료 기술을 확인할 수 있습니다."
+  },
+  "GAPDH": {
+    "gene": "GAPDH",
+    "fullName": "Glyceraldehyde-3-Phosphate Dehydrogenase",
+    "category": "대사 효소 및 하우스키핑 유전자 (Glycolytic Enzyme / Housekeeping Gene)",
+    "keggPathways": [
+      {
+        "id": "hsa00010",
+        "name": "Glycolysis / Gluconeogenesis (당해 작용 / 포도당 신생합성)"
+      },
+      {
+        "id": "hsa04066",
+        "name": "HIF-1 signaling pathway (HIF-1 저산소증 신호 전달 경로)"
+      }
+    ],
+    "summary": "GAPDH는 세포질에서 포도당을 분해하는 당해 작용(Glycolysis)의 핵심 효소로, 세포의 생명 유지에 늘 필요하여 기초 연구에서 대조군(Housekeeping Gene)으로 널리 사용됩니다. 그러나 암세포에서는 에너지 획득을 극대화하기 위해 이 유전자가 매우 많이 발현되는 경향이 있습니다.",
+    "mechanisms": [
+      "당해 작용 매개: Glyceraldehyde-3-phosphate를 1,3-bisphosphoglycerate로 전환하며 NADH를 생성합니다.",
+      "비대사성 멀티태스킹(Moonlighting): 핵 내로 이동하여 DNA 복구와 전사를 조절하며, 극한 스트레스 상황에서는 세포 자멸사 조절 인자로 작용하기도 합니다.",
+      "암세포 전이 촉진: 암세포 상피-간엽 이행(EMT)의 핵심인 Snail 전사 인자를 활성화하여 전이성을 강화시킨다는 최신 연구가 있습니다."
+    ],
+    "pubmedCitations": "PubMed에서 'GAPDH moonlighting functions cancer' 또는 'GAPDH glycolysis Warburg effect'를 검색하면, 단순한 가사(Housekeeping) 유전자를 넘어 암세포의 노화 억제, 리보솜 생합성, 소포체 수송 등 세포 전반에서 작용하는 복합적인 역할에 관한 학술 정보를 찾아볼 수 있습니다."
+  }
+}

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>지능형 멀티오믹스(Multi-omics) 통합 분석 대시보드</title>
+  
+  <!-- SEO 메타 태그 설정 -->
+  <meta name="description" content="유전체(RNA-seq)와 단백질체 데이터를 통합 분석하고 시각화하며, PubMed 및 KEGG의 기작 정보를 자동 매핑하는 인공지능 기반 분석 대시보드입니다.">
+  <meta name="keywords" content="Multi-omics, Genomics, Proteomics, RNA-seq, Bioinformatics, TP53, BRCA1, EGFR, MYC, GAPDH, PubMed, KEGG">
+  
+  <!-- Google Fonts 적용 (Outfit: 세련된 제목용, Inter: 가독성 높은 본문용) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- 스타일시트 연동 -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- 필요한 외부 오픈소스 라이브러리 (CDN) 로드 -->
+  <!-- 1. Chart.js: 아름답고 다이나믹한 차트 시각화 라이브러리 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- 2. PapaParse: 웹 브라우저에서 CSV 파일을 빠르고 안전하게 파싱해주는 라이브러리 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <!-- 3. Lucide Icons: 세련되고 일관성 있는 SVG 아이콘 세트 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- 4. Canvas Confetti: 분석 성공 등의 이벤트 시 폭죽 애니메이션을 제공하는 라이브러리 -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+  <!-- 배경에 깔려 있는 시각 효과용 네온 그라데이션 오라 (Glow Effect) -->
+  <div class="glow-bg">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- [1] 상단 헤더 영역 -->
+    <header class="main-header">
+      <div class="header-logo">
+        <i data-lucide="dna" class="logo-icon"></i>
+        <div>
+          <h1>지능형 멀티오믹스 통합 분석 대시보드</h1>
+          <p class="subtitle">Genomics (RNA-seq) & Proteomics Correlation Engine</p>
+        </div>
+      </div>
+      <div class="header-status">
+        <span class="status-badge live">
+          <span class="pulse-dot"></span>
+          Standalone Engine Active
+        </span>
+      </div>
+    </header>
+
+    <!-- [2] 대시보드 주요 본문 레이아웃 -->
+    <main class="dashboard-grid">
+      
+      <!-- 좌측 패널 (Panel 1): 데이터 입력 및 상관분석 요약 테이블 -->
+      <section class="panel panel-left" id="panel-data-control">
+        <div class="panel-header">
+          <i data-lucide="database" class="panel-icon"></i>
+          <h2>오믹스 데이터 관리</h2>
+        </div>
+        
+        <!-- 데이터 업로드 및 리셋 영역 (커스텀 데이터 분석 지원) -->
+        <div class="upload-section">
+          <p class="section-title">커스텀 데이터 분석 (선택 사항)</p>
+          <div class="upload-grid">
+            <div class="file-drop-zone" id="drop-rna">
+              <i data-lucide="file-up"></i>
+              <span>RNA CSV</span>
+              <input type="file" id="file-rna" accept=".csv" class="file-input">
+            </div>
+            <div class="file-drop-zone" id="drop-protein">
+              <i data-lucide="file-up"></i>
+              <span>Protein CSV</span>
+              <input type="file" id="file-protein" accept=".csv" class="file-input">
+            </div>
+          </div>
+          <div class="button-group">
+            <button id="btn-run-analysis" class="btn btn-primary" disabled>
+              <i data-lucide="play"></i>분석 실행
+            </button>
+            <button id="btn-reset-data" class="btn btn-secondary">
+              <i data-lucide="refresh-cw"></i>기본 데이터 복원
+            </button>
+          </div>
+        </div>
+
+        <!-- 공통 유전자 및 상관관계 요약 리스트 -->
+        <div class="gene-table-section">
+          <div class="section-header-row">
+            <p class="section-title">교집합 유전자 분석 목록</p>
+            <span class="count-badge" id="gene-count">0 Genes</span>
+          </div>
+          
+          <div class="table-container">
+            <table class="gene-table" id="table-genes">
+              <thead>
+                <tr>
+                  <th>유전자</th>
+                  <th>Spearman r</th>
+                  <th>Pearson r</th>
+                  <th>p-value</th>
+                </tr>
+              </thead>
+              <tbody id="gene-table-body">
+                <!-- JavaScript를 통해 동적으로 행이 생성됩니다 -->
+                <tr class="loading-row">
+                  <td colspan="4">데이터를 불러오는 중...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 중앙 패널 (Panel 2): 듀얼 오믹스 경향 차트 및 상관관계 분석 차트 -->
+      <section class="panel panel-center" id="panel-visualizations">
+        <!-- 상단 차트: 특정 유전자의 RNA vs 단백질 발현량 비교 시각화 -->
+        <div class="chart-card primary-chart-card">
+          <div class="chart-header">
+            <div>
+              <span class="chart-tag">Trend Analysis</span>
+              <h3 id="selected-gene-title">TP53 발현 경향 분석</h3>
+            </div>
+            <div class="chart-legend-custom">
+              <span class="legend-item"><span class="legend-color rna"></span>RNA-seq</span>
+              <span class="legend-item"><span class="legend-color protein"></span>Protein</span>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-dual-axis"></canvas>
+          </div>
+        </div>
+
+        <!-- 하단 차트: 전체 유전자의 상관계수 랭킹 비교 -->
+        <div class="chart-card secondary-chart-card">
+          <div class="chart-header">
+            <div>
+              <span class="chart-tag">Comparative Insight</span>
+              <h3>유전자별 오믹스 상관계수 랭킹</h3>
+            </div>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-rank-bar"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 우측 패널 (Panel 3): PubMed 및 KEGG 매핑 생물학적 기작 요약 -->
+      <section class="panel panel-right" id="panel-bio-mechanism">
+        <div class="panel-header">
+          <i data-lucide="sparkles" class="panel-icon icon-glow"></i>
+          <h2>AI & PubMed/KEGG 기작 매핑</h2>
+        </div>
+
+        <!-- 선택된 유전자의 메커니즘 상세 정보 카드 (Glassmorphism 카드) -->
+        <div class="mechanism-card" id="mechanism-info-card">
+          <div class="gene-profile-header">
+            <div class="gene-badge-wrap">
+              <span class="gene-main-badge" id="bio-gene-name">TP53</span>
+              <span class="gene-category" id="bio-gene-category">암 억제 유전자</span>
+            </div>
+            <h4 id="bio-gene-fullname">Tumor Protein p53</h4>
+          </div>
+
+          <!-- KEGG Pathway 연동 정보 -->
+          <div class="meta-section">
+            <h5 class="meta-section-title"><i data-lucide="git-merge"></i>KEGG Pathway 매핑</h5>
+            <div class="kegg-badge-container" id="bio-kegg-badges">
+              <!-- 배지 동적 생성 -->
+            </div>
+          </div>
+
+          <!-- 주요 작용 기작 목록 -->
+          <div class="meta-section">
+            <h5 class="meta-section-title"><i data-lucide="activity"></i>생물학적 주요 기능 (Mechanisms)</h5>
+            <ul class="mechanism-list" id="bio-mechanisms-list">
+              <!-- 리스트 동적 생성 -->
+            </ul>
+          </div>
+
+          <!-- PubMed 논문 검색 및 기작 요약 -->
+          <div class="meta-section citation-section">
+            <h5 class="meta-section-title text-pubmed"><i data-lucide="book-open"></i>PubMed 문헌 요약 및 탐색 팁</h5>
+            <div class="citation-box">
+              <p id="bio-pubmed-citations">불러오는 중...</p>
+              <div class="citation-actions">
+                <a href="#" id="link-pubmed-search" target="_blank" class="citation-link">
+                  <i data-lucide="search"></i>PubMed에서 직접 검색
+                </a>
+                <a href="#" id="link-kegg-search" target="_blank" class="citation-link">
+                  <i data-lucide="external-link"></i>KEGG Pathway 상세 정보
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- [3] 하단 푸터 영역 -->
+    <footer class="main-footer">
+      <p>© 2026 Intelligent Multi-omics Dashboard. Designed by Antigravity AI Engine.</p>
+      <div class="footer-links">
+        <a href="https://github.com" target="_blank"><i data-lucide="github"></i>GitHub 저장소</a>
+        <span class="separator">|</span>
+        <a href="https://vercel.com" target="_blank"><i data-lucide="globe"></i>Vercel 배포 사이트</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 메인 로직 자바스크립트 연동 -->
+  <script src="app.js"></script>
+</body>
+</html>

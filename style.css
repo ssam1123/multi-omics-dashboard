@@ -825,3 +825,441 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
     text-align: center;
   }
 }
+
+/* =========================================================
+   [추가 기능 ①] 인터랙티브 툴팁 (Tooltip)
+   ========================================================= */
+/* 툴팁을 품고 있는 물음표 아이콘 */
+.tooltip-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: hsla(272, 85%, 65%, 0.25);
+  color: var(--color-accent);
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: help;
+  margin-left: 0.3rem;
+  position: relative; /* 툴팁 말풍선의 기준점 */
+  vertical-align: middle;
+  transition: background var(--transition-speed);
+}
+
+.tooltip-icon:hover {
+  background: hsla(272, 85%, 65%, 0.5);
+}
+
+/* 툴팁 말풍선 (data-tooltip 속성의 텍스트를 보여줌) */
+.tooltip-icon::after {
+  content: attr(data-tooltip); /* data-tooltip에 담긴 텍스트를 가져옴 */
+  position: absolute;
+  bottom: calc(100% + 8px); /* 아이콘 위로 8px 위치에 표시 */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  padding: 0.6rem 0.8rem;
+  background: hsl(222, 47%, 10%);
+  color: var(--color-text-primary);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-family: 'Inter', sans-serif;
+  line-height: 1.45;
+  border-radius: 8px;
+  border: 1px solid hsla(272, 85%, 65%, 0.3);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  opacity: 0;            /* 기본적으로 숨겨진 상태 */
+  pointer-events: none;  /* 말풍선에 마우스가 닿아도 이벤트 발생 안 함 */
+  white-space: normal;
+  text-align: left;
+  z-index: 100;
+  transition: opacity 0.2s, transform 0.2s;
+  transform: translateX(-50%) translateY(4px);
+}
+
+/* 호버 시 툴팁 표시 */
+.tooltip-icon:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* =========================================================
+   [추가 기능 ①] 퀵 스타트 가이드 모달 (Guide Modal)
+   ========================================================= */
+/* 반투명 배경 오버레이 */
+.modal-overlay {
+  position: fixed;
+  inset: 0; /* top/right/bottom/left: 0 의 축약형 */
+  background: rgba(5, 8, 20, 0.85);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeInOverlay 0.25s ease;
+}
+
+/* 오버레이가 숨김 상태일 때 */
+.modal-overlay.hidden {
+  display: none;
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 모달 박스 본체 */
+.modal-box {
+  background: hsl(222, 47%, 9%);
+  border: 1px solid hsla(272, 85%, 65%, 0.3);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px hsla(272, 85%, 65%, 0.1);
+  animation: slideUpModal 0.3s var(--transition-bounce);
+}
+
+@keyframes slideUpModal {
+  from { opacity: 0; transform: translateY(30px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 모달 헤더 */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 1.75rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.modal-title-icon {
+  width: 1.8rem;
+  height: 1.8rem;
+  color: var(--color-accent);
+  filter: drop-shadow(0 0 8px var(--color-accent));
+}
+
+.modal-header h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--color-text-primary), var(--color-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* 모달 닫기 버튼 */
+.btn-icon-close {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0.3rem;
+  display: flex;
+  transition: all var(--transition-speed);
+}
+
+.btn-icon-close:hover {
+  background: var(--border-color);
+  color: var(--color-text-primary);
+}
+
+.btn-icon-close i {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* 모달 본문 */
+.modal-body {
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* 3단계 가이드 스텝 카드 */
+.guide-step {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem;
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  transition: border-color var(--transition-speed);
+}
+
+.guide-step:hover {
+  border-color: hsla(272, 85%, 65%, 0.3);
+}
+
+/* 원형 단계 번호 */
+.step-number {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-accent), hsl(280, 85%, 55%));
+  color: white;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px hsla(272, 85%, 65%, 0.4);
+}
+
+.step-content h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+  color: var(--color-text-primary);
+}
+
+.step-content p {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.step-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: hsla(190, 100%, 50%, 0.12);
+  color: var(--color-protein);
+  border: 1px solid hsla(190, 100%, 50%, 0.25);
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+
+/* 용어 사전 섹션 */
+.guide-glossary {
+  background: hsla(223, 33%, 7%, 0.8);
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.glossary-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.glossary-title i {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-warning);
+}
+
+.glossary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.glossary-item {
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+}
+
+.glossary-item .term {
+  display: block;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  margin-bottom: 0.35rem;
+}
+
+.glossary-item p {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  line-height: 1.45;
+}
+
+.glossary-item p strong {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.star-badge {
+  color: var(--color-warning);
+}
+
+/* 모달 하단 푸터 */
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.75rem 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--color-accent);
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+
+/* =========================================================
+   [추가 기능 ③] 헤더 가이드 버튼 & CSV 템플릿 다운로드
+   ========================================================= */
+/* 헤더 우측 액션 영역 */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* 가이드 버튼 스타일 */
+.btn-guide {
+  background: hsla(272, 85%, 65%, 0.12);
+  color: var(--color-accent);
+  border: 1px solid hsla(272, 85%, 65%, 0.3);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  gap: 0.4rem;
+  transition: all var(--transition-speed);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-guide:hover {
+  background: hsla(272, 85%, 65%, 0.25);
+  box-shadow: 0 0 12px hsla(272, 85%, 65%, 0.2);
+}
+
+.btn-guide i {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* 템플릿 다운로드 행 */
+.template-download-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  margin-top: -0.25rem;
+}
+
+.template-label {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.template-label i {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+/* 템플릿 다운로드 버튼 */
+.btn-template {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: hsla(190, 100%, 50%, 0.08);
+  color: var(--color-protein);
+  border: 1px solid hsla(190, 100%, 50%, 0.25);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  transition: all var(--transition-speed);
+}
+
+.btn-template:hover {
+  background: hsla(190, 100%, 50%, 0.2);
+  transform: translateY(-1px);
+}
+
+.btn-template i {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* =========================================================
+   [추가 기능 ④] 산점도 탭 전환 버튼
+   ========================================================= */
+.chart-tab-group {
+  display: flex;
+  gap: 0.35rem;
+  background: hsla(223, 33%, 6%, 0.7);
+  padding: 0.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+}
+
+.chart-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--transition-speed);
+  font-family: 'Inter', sans-serif;
+}
+
+.chart-tab i {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.chart-tab:hover {
+  color: var(--color-text-secondary);
+  background: var(--bg-card);
+}
+
+/* 활성화된 탭 */
+.chart-tab.active {
+  background: linear-gradient(135deg, var(--color-accent) 0%, hsl(280, 85%, 55%) 100%);
+  color: white;
+  box-shadow: 0 2px 8px hsla(272, 85%, 65%, 0.3);
+}

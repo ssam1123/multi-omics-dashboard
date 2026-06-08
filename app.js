@@ -18,7 +18,8 @@ const state = {
   // Chart.js 인스턴스 보관용 (차트 재생성 시 기존 인스턴스 파괴용)
   charts: {
     dualAxis: null,
-    rankBar: null
+    rankBar: null,
+    scatter: null   // [추가 기능 ④] 산점도 차트 인스턴스
   }
 };
 
@@ -425,8 +426,19 @@ function selectGene(geneName) {
 
   // 3) 랭킹 바 차트 강조 갱신 (선택된 유전자 하이라이트)
   if (state.charts.rankBar) {
+    // 바 색상을 선택된 유전자 기준으로 즉시 재계산하여 업데이트
+    const sortedData = [...state.analysisResults].reverse();
+    state.charts.rankBar.data.datasets[0].backgroundColor = sortedData.map(d =>
+      d.gene === geneName ? 'rgba(168, 85, 247, 0.8)' : 'rgba(0, 220, 255, 0.4)'
+    );
+    state.charts.rankBar.data.datasets[0].borderColor = sortedData.map(d =>
+      d.gene === geneName ? 'rgb(168, 85, 247)' : 'rgba(0, 220, 255, 0.8)'
+    );
     state.charts.rankBar.update();
   }
+
+  // 4) [추가 기능 ④] 산점도 차트 갱신 (현재 탭이 scatter일 때만 즉시 렌더링)
+  renderScatterChart(geneData);
 }
 
 /**
@@ -826,6 +838,251 @@ function handleFileSelected(file, zone, stateKey) {
   reader.readAsText(file);
 }
 
+// =========================================================
+// [추가 기능 ④] 산점도(Scatter Plot) 차트 렌더링
+// =========================================================
+/**
+ * 선택된 유전자에 대해 RNA 발현량(X)과 단백질 발현량(Y)을 산점도로 그리고
+ * 선형 추세선(Trendline)도 함께 표시합니다.
+ * @param {Object} data - 특정 유전자의 분석 데이터
+ */
+function renderScatterChart(data) {
+  const canvas = document.getElementById('chart-scatter');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  if (state.charts.scatter) {
+    state.charts.scatter.destroy();
+  }
+
+  // 산점도 데이터 포인트 구성 (x = RNA, y = Protein)
+  const scatterPoints = data.rnaValues.map((rna, i) => ({
+    x: rna,
+    y: data.proteinValues[i]
+  }));
+
+  // Pearson 회귀선을 위한 최소자승법으로 기울기(slope)와 절편(intercept) 계산
+  const n = data.rnaValues.length;
+  const meanX = data.rnaValues.reduce((a, b) => a + b, 0) / n;
+  const meanY = data.proteinValues.reduce((a, b) => a + b, 0) / n;
+  let num = 0, den = 0;
+  data.rnaValues.forEach((x, i) => {
+    num += (x - meanX) * (data.proteinValues[i] - meanY);
+    den += (x - meanX) ** 2;
+  });
+  const slope = den !== 0 ? num / den : 0;
+  const intercept = meanY - slope * meanX;
+
+  // 추세선의 시작과 끝 X 범위 계산
+  const minX = Math.min(...data.rnaValues) * 0.92;
+  const maxX = Math.max(...data.rnaValues) * 1.08;
+  const trendlineData = [
+    { x: minX, y: slope * minX + intercept },
+    { x: maxX, y: slope * maxX + intercept }
+  ];
+
+  state.charts.scatter = new Chart(ctx, {
+    data: {
+      datasets: [
+        {
+          // 데이터 포인트
+          type: 'scatter',
+          label: `${data.gene} 샘플`,
+          data: scatterPoints,
+          backgroundColor: 'rgba(168, 85, 247, 0.75)',
+          borderColor: 'rgb(168, 85, 247)',
+          borderWidth: 1.5,
+          pointRadius: 8,
+          pointHoverRadius: 11
+        },
+        {
+          // 선형 추세선
+          type: 'line',
+          label: '회귀 추세선',
+          data: trendlineData,
+          borderColor: 'rgba(0, 220, 255, 0.7)',
+          borderWidth: 2,
+          borderDash: [6, 4], // 점선 스타일
+          pointRadius: 0,      // 끝점 숨김
+          tension: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            // 툴팁에 어느 샘플인지 표시
+            label: (ctx) => {
+              if (ctx.datasetIndex === 0) {
+                const idx = ctx.dataIndex;
+                return ` ${data.samples[idx]}: RNA=${data.rnaValues[idx]}, Protein=${data.proteinValues[idx]}`;
+              }
+              return null;
+            }
+          },
+          backgroundColor: 'rgba(15, 23, 42, 0.9)',
+          bodyFont: { size: 12, family: 'Inter' },
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1
+        }
+      },
+      scales: {
+        x: {
+          title: {
+            display: true,
+            text: 'RNA-seq 발현량 (Count)',
+            color: 'rgb(255, 100, 60)',
+            font: { weight: 'bold', family: 'Inter', size: 11 }
+          },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#94a3b8' }
+        },
+        y: {
+          title: {
+            display: true,
+            text: '단백질 발현량 (Abundance)',
+            color: 'rgb(0, 220, 255)',
+            font: { weight: 'bold', family: 'Inter', size: 11 }
+          },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#94a3b8' }
+        }
+      }
+    }
+  });
+}
+
+// =========================================================
+// [추가 기능 ①] 퀵 스타트 가이드 모달 제어 로직
+// =========================================================
+/**
+ * 처음 접속 시 자동으로 가이드 모달을 표시하고,
+ * 닫기/시작 버튼 이벤트와 "다시 보지 않기" 체크박스를 관리합니다.
+ */
+function initGuideModal() {
+  const overlay = document.getElementById('guide-modal-overlay');
+  const btnClose = document.getElementById('btn-close-modal');
+  const btnStart = document.getElementById('btn-start-analysis');
+  const btnOpenGuide = document.getElementById('btn-open-guide');
+  const chkDontShow = document.getElementById('chk-dont-show-again');
+
+  // 사용자가 "다시 보지 않기"를 선택했으면 자동으로 숨김
+  const dontShow = localStorage.getItem('multiomics_guide_hidden') === 'true';
+  if (dontShow) {
+    overlay.classList.add('hidden');
+  }
+
+  // 모달 닫기 함수
+  const closeModal = () => {
+    // 체크박스가 선택되어 있으면 localStorage에 기억
+    if (chkDontShow.checked) {
+      localStorage.setItem('multiomics_guide_hidden', 'true');
+    }
+    overlay.classList.add('hidden');
+  };
+
+  // X 버튼, 배경 클릭, 분석 시작하기 버튼 모두 닫기로 연결
+  btnClose.addEventListener('click', closeModal);
+  btnStart.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+
+  // 헤더의 [사용 가이드] 버튼을 누르면 모달 다시 열기
+  btnOpenGuide.addEventListener('click', () => {
+    overlay.classList.remove('hidden');
+  });
+}
+
+// =========================================================
+// [추가 기능 ④] 하단 차트 탭(랭킹/산점도) 전환 로직
+// =========================================================
+/**
+ * 하단 차트 영역의 탭 버튼 클릭 시 렌더링할 패널을 전환합니다.
+ */
+function initChartTabs() {
+  const tabs = document.querySelectorAll('.chart-tab');
+  const panelRank = document.getElementById('tab-panel-rank');
+  const panelScatter = document.getElementById('tab-panel-scatter');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      // 모든 탭 비활성화 후 클릭된 탭만 활성화
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const targetTab = tab.dataset.tab;
+
+      if (targetTab === 'rank') {
+        panelRank.style.display = 'block';
+        panelScatter.style.display = 'none';
+      } else if (targetTab === 'scatter') {
+        panelRank.style.display = 'none';
+        panelScatter.style.display = 'block';
+        // 탭을 전환할 때 산점도가 캔버스 크기를 새로 계산하도록 강제 갱신
+        if (state.charts.scatter) {
+          state.charts.scatter.resize();
+        } else if (state.selectedGene) {
+          // 아직 산점도가 그려지지 않았다면 현재 선택된 유전자로 그리기
+          const geneData = state.analysisResults.find(d => d.gene === state.selectedGene);
+          if (geneData) renderScatterChart(geneData);
+        }
+      }
+    });
+  });
+}
+
+// =========================================================
+// [추가 기능 ③] CSV 템플릿 다운로드 로직
+// =========================================================
+/**
+ * 사용자가 커스텀 데이터 업로드 시 참고할 수 있는 CSV 양식 파일을
+ * 브라우저를 통해 직접 다운로드할 수 있게 해줍니다.
+ */
+function initTemplateDownload() {
+  // RNA-seq CSV 양식 내용
+  const rnaTemplate = `Gene,Sample_01,Sample_02,Sample_03,Sample_04,Sample_05
+GENE_A,12.5,14.2,11.8,15.1,13.0
+GENE_B,8.4,9.1,7.9,10.2,8.8
+GENE_C,25.3,22.1,28.4,20.2,24.0`;
+
+  // Protein CSV 양식 내용
+  const proteinTemplate = `Gene,Sample_01,Sample_02,Sample_03,Sample_04,Sample_05
+GENE_A,1.2,1.5,1.1,1.7,1.3
+GENE_B,0.8,0.9,0.7,1.1,0.8
+GENE_C,3.1,2.8,3.5,2.5,3.0`;
+
+  /**
+   * 텍스트 내용을 파일로 다운로드하는 헬퍼 함수입니다.
+   * 브라우저의 임시 a 태그를 생성해 클릭하는 방식으로 구현됩니다.
+   * @param {string} content - CSV 파일 내용
+   * @param {string} filename - 다운로드될 파일 이름
+   */
+  function downloadCSV(content, filename) {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click(); // 클릭하여 다운로드 트리거
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url); // 메모리 해제
+  }
+
+  document.getElementById('btn-dl-rna-template').addEventListener('click', () => {
+    downloadCSV(rnaTemplate, 'rna_counts_template.csv');
+  });
+
+  document.getElementById('btn-dl-protein-template').addEventListener('click', () => {
+    downloadCSV(proteinTemplate, 'protein_abundance_template.csv');
+  });
+}
+
 // 7. 애플리케이션 엔트리 포인트 (초기화)
 window.addEventListener('DOMContentLoaded', () => {
   // 1) SVG 아이콘 생성
@@ -834,6 +1091,15 @@ window.addEventListener('DOMContentLoaded', () => {
   // 2) 파일 이벤트 핸들러 활성화
   initFileEvents();
 
-  // 3) 서버로부터 기본 데이터셋 로드 후 자동 분석 시작
+  // 3) [추가 기능 ①] 퀵 스타트 가이드 모달 초기화
+  initGuideModal();
+
+  // 4) [추가 기능 ④] 하단 차트 탭 전환 초기화
+  initChartTabs();
+
+  // 5) [추가 기능 ③] CSV 템플릿 다운로드 버튼 초기화
+  initTemplateDownload();
+
+  // 6) 서버로부터 기본 데이터셋 로드 후 자동 분석 시작
   loadDefaultData();
 });

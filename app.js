@@ -426,13 +426,14 @@ function selectGene(geneName) {
 
   // 3) 랭킹 바 차트 강조 갱신 (선택된 유전자 하이라이트)
   if (state.charts.rankBar) {
+    const theme = getChartThemeColors();
     // 바 색상을 선택된 유전자 기준으로 즉시 재계산하여 업데이트
     const sortedData = [...state.analysisResults].reverse();
     state.charts.rankBar.data.datasets[0].backgroundColor = sortedData.map(d =>
-      d.gene === geneName ? 'rgba(168, 85, 247, 0.8)' : 'rgba(0, 220, 255, 0.4)'
+      d.gene === geneName ? theme.barSelectedBg : theme.barDefaultBg
     );
     state.charts.rankBar.data.datasets[0].borderColor = sortedData.map(d =>
-      d.gene === geneName ? 'rgb(168, 85, 247)' : 'rgba(0, 220, 255, 0.8)'
+      d.gene === geneName ? theme.barSelectedBorder : theme.barDefaultBorder
     );
     state.charts.rankBar.update();
   }
@@ -442,11 +443,33 @@ function selectGene(geneName) {
 }
 
 /**
+ * 현재 화면 테마(다크/라이트 모드)에 맞는 Chart.js 색상 팔레트를 반환합니다.
+ * @returns {Object} - 차트 축, 격자, 툴팁, 막대 색상 객체
+ */
+function getChartThemeColors() {
+  const isLight = document.body.classList.contains('light-mode');
+  return {
+    tickColor: isLight ? '#475569' : '#94a3b8',
+    gridColor: isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.05)',
+    tooltipBg: isLight ? 'rgba(255, 255, 255, 0.96)' : 'rgba(15, 23, 42, 0.9)',
+    tooltipText: isLight ? '#0f172a' : '#f8fafc',
+    tooltipBorder: isLight ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255, 255, 255, 0.1)',
+    rnaColor: isLight ? 'rgb(225, 76, 30)' : 'rgb(255, 100, 60)',
+    proteinColor: isLight ? 'rgb(12, 138, 175)' : 'rgb(0, 220, 255)',
+    barSelectedBg: isLight ? 'rgba(126, 34, 206, 0.85)' : 'rgba(168, 85, 247, 0.8)',
+    barSelectedBorder: isLight ? 'rgb(126, 34, 206)' : 'rgb(168, 85, 247)',
+    barDefaultBg: isLight ? 'rgba(14, 165, 233, 0.45)' : 'rgba(0, 220, 255, 0.4)',
+    barDefaultBorder: isLight ? 'rgba(2, 132, 199, 0.85)' : 'rgba(0, 220, 255, 0.8)'
+  };
+}
+
+/**
  * Chart.js를 사용해 좌축(RNA)과 우축(Protein)의 척도가 다른 데이터를 한 차트에 미려하게 그립니다.
  * @param {Object} data - 특정 유전자의 분석 데이터
  */
 function renderDualAxisChart(data) {
   const ctx = document.getElementById('chart-dual-axis').getContext('2d');
+  const theme = getChartThemeColors();
   
   // 기존 차트가 존재하면 먼저 제거 (Chart.js 충돌 방지)
   if (state.charts.dualAxis) {
@@ -457,11 +480,11 @@ function renderDualAxisChart(data) {
 
   // 미려한 그라데이션 광원 효과 형성
   const rnaGradient = ctx.createLinearGradient(0, 0, 0, 300);
-  rnaGradient.addColorStop(0, 'rgba(255, 100, 60, 0.4)');
+  rnaGradient.addColorStop(0, 'rgba(255, 100, 60, 0.35)');
   rnaGradient.addColorStop(1, 'rgba(255, 100, 60, 0.0)');
 
   const proteinGradient = ctx.createLinearGradient(0, 0, 0, 300);
-  proteinGradient.addColorStop(0, 'rgba(0, 220, 255, 0.4)');
+  proteinGradient.addColorStop(0, 'rgba(0, 220, 255, 0.35)');
   proteinGradient.addColorStop(1, 'rgba(0, 220, 255, 0.0)');
 
   state.charts.dualAxis = new Chart(ctx, {
@@ -472,10 +495,10 @@ function renderDualAxisChart(data) {
         {
           label: 'RNA-seq Counts (좌축)',
           data: data.rnaValues,
-          borderColor: 'rgb(255, 100, 60)',
+          borderColor: theme.rnaColor,
           backgroundColor: rnaGradient,
           borderWidth: 3,
-          pointBackgroundColor: 'rgb(255, 100, 60)',
+          pointBackgroundColor: theme.rnaColor,
           pointHoverRadius: 7,
           fill: true,
           yAxisID: 'y-rna',
@@ -484,10 +507,10 @@ function renderDualAxisChart(data) {
         {
           label: 'Protein Abundance (우축)',
           data: data.proteinValues,
-          borderColor: 'rgb(0, 220, 255)',
+          borderColor: theme.proteinColor,
           backgroundColor: proteinGradient,
           borderWidth: 3,
-          pointBackgroundColor: 'rgb(0, 220, 255)',
+          pointBackgroundColor: theme.proteinColor,
           pointHoverRadius: 7,
           fill: true,
           yAxisID: 'y-protein',
@@ -506,17 +529,19 @@ function renderDualAxisChart(data) {
           mode: 'index',
           intersect: false,
           padding: 12,
-          backgroundColor: 'rgba(15, 23, 42, 0.9)',
+          backgroundColor: theme.tooltipBg,
+          titleColor: theme.tooltipText,
+          bodyColor: theme.tooltipText,
           titleFont: { size: 13, family: 'Outfit' },
           bodyFont: { size: 12, family: 'Inter' },
-          borderColor: 'rgba(255,255,255,0.1)',
+          borderColor: theme.tooltipBorder,
           borderWidth: 1
         }
       },
       scales: {
         x: {
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } }
+          grid: { color: theme.gridColor },
+          ticks: { color: theme.tickColor, font: { family: 'Inter', size: 11 } }
         },
         'y-rna': {
           type: 'linear',
@@ -524,11 +549,11 @@ function renderDualAxisChart(data) {
           title: {
             display: true,
             text: 'RNA-seq Count',
-            color: 'rgb(255, 100, 60)',
+            color: theme.rnaColor,
             font: { weight: 'bold', family: 'Inter' }
           },
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: '#94a3b8' }
+          grid: { color: theme.gridColor },
+          ticks: { color: theme.tickColor }
         },
         'y-protein': {
           type: 'linear',
@@ -536,11 +561,11 @@ function renderDualAxisChart(data) {
           title: {
             display: true,
             text: 'Protein Abundance',
-            color: 'rgb(0, 220, 255)',
+            color: theme.proteinColor,
             font: { weight: 'bold', family: 'Inter' }
           },
           grid: { drawOnChartArea: false }, // 격자선이 겹치지 않게 우측 축은 그리지 않음
-          ticks: { color: '#94a3b8' }
+          ticks: { color: theme.tickColor }
         }
       }
     }
@@ -552,6 +577,7 @@ function renderDualAxisChart(data) {
  */
 function renderRankChart() {
   const ctx = document.getElementById('chart-rank-bar').getContext('2d');
+  const theme = getChartThemeColors();
   
   if (state.charts.rankBar) {
     state.charts.rankBar.destroy();
@@ -572,10 +598,10 @@ function renderRankChart() {
         borderRadius: 5,
         // 현재 선택된 유전자만 보라색 톤으로 강조하고 나머지는 하늘색 투명 톤으로 색상 배정
         backgroundColor: sortedData.map(d => 
-          d.gene === state.selectedGene ? 'rgba(168, 85, 247, 0.8)' : 'rgba(0, 220, 255, 0.4)'
+          d.gene === state.selectedGene ? theme.barSelectedBg : theme.barDefaultBg
         ),
         borderColor: sortedData.map(d => 
-          d.gene === state.selectedGene ? 'rgb(168, 85, 247)' : 'rgba(0, 220, 255, 0.8)'
+          d.gene === state.selectedGene ? theme.barSelectedBorder : theme.barDefaultBorder
         )
       }]
     },
@@ -586,8 +612,10 @@ function renderRankChart() {
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: 'rgba(15, 23, 42, 0.9)',
-          borderColor: 'rgba(255,255,255,0.1)',
+          backgroundColor: theme.tooltipBg,
+          titleColor: theme.tooltipText,
+          bodyColor: theme.tooltipText,
+          borderColor: theme.tooltipBorder,
           borderWidth: 1
         }
       },
@@ -595,14 +623,14 @@ function renderRankChart() {
         x: {
           min: -1.0,
           max: 1.0,
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: '#94a3b8' },
-          title: { display: true, text: '상관계수 (r)', color: '#94a3b8' }
+          grid: { color: theme.gridColor },
+          ticks: { color: theme.tickColor },
+          title: { display: true, text: '상관계수 (r)', color: theme.tickColor }
         },
         y: {
           grid: { display: false },
           ticks: { 
-            color: '#94a3b8',
+            color: theme.tickColor,
             font: { weight: 'bold', family: 'Outfit' } 
           }
         }
@@ -850,6 +878,7 @@ function renderScatterChart(data) {
   const canvas = document.getElementById('chart-scatter');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  const theme = getChartThemeColors();
 
   if (state.charts.scatter) {
     state.charts.scatter.destroy();
@@ -900,7 +929,7 @@ function renderScatterChart(data) {
           type: 'line',
           label: '회귀 추세선',
           data: trendlineData,
-          borderColor: 'rgba(0, 220, 255, 0.7)',
+          borderColor: theme.proteinColor,
           borderWidth: 2,
           borderDash: [6, 4], // 점선 스타일
           pointRadius: 0,      // 끝점 숨김
@@ -924,9 +953,11 @@ function renderScatterChart(data) {
               return null;
             }
           },
-          backgroundColor: 'rgba(15, 23, 42, 0.9)',
+          backgroundColor: theme.tooltipBg,
+          titleColor: theme.tooltipText,
+          bodyColor: theme.tooltipText,
           bodyFont: { size: 12, family: 'Inter' },
-          borderColor: 'rgba(255,255,255,0.1)',
+          borderColor: theme.tooltipBorder,
           borderWidth: 1
         }
       },
@@ -935,21 +966,21 @@ function renderScatterChart(data) {
           title: {
             display: true,
             text: 'RNA-seq 발현량 (Count)',
-            color: 'rgb(255, 100, 60)',
+            color: theme.rnaColor,
             font: { weight: 'bold', family: 'Inter', size: 11 }
           },
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: '#94a3b8' }
+          grid: { color: theme.gridColor },
+          ticks: { color: theme.tickColor }
         },
         y: {
           title: {
             display: true,
             text: '단백질 발현량 (Abundance)',
-            color: 'rgb(0, 220, 255)',
+            color: theme.proteinColor,
             font: { weight: 'bold', family: 'Inter', size: 11 }
           },
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: '#94a3b8' }
+          grid: { color: theme.gridColor },
+          ticks: { color: theme.tickColor }
         }
       }
     }
@@ -1083,23 +1114,70 @@ GENE_C,3.1,2.8,3.5,2.5,3.0`;
   });
 }
 
+// =========================================================
+// [추가 기능 ⑤] 다크 모드 / 밝은 모드(라이트 모드) 테마 전환
+// =========================================================
+/**
+ * 상단 헤더의 테마 전환 버튼을 초기화하고, 클릭 시 테마와 Chart.js 색상을 함께 전환합니다.
+ */
+function initThemeToggle() {
+  const btnTheme = document.getElementById('btn-theme-toggle');
+  if (!btnTheme) return;
+
+  // 버튼 아이콘과 라벨을 현재 테마에 맞게 갱신하는 헬퍼 함수
+  const updateThemeButton = (isLight) => {
+    btnTheme.innerHTML = isLight
+      ? '<i data-lucide="moon"></i><span>다크 모드</span>'
+      : '<i data-lucide="sun"></i><span>라이트 모드</span>';
+    lucide.createIcons();
+  };
+
+  // 저장된 테마 불러오기 (기본값: 다크 모드)
+  const savedTheme = localStorage.getItem('multiomics_theme');
+  const initialIsLight = savedTheme === 'light';
+  if (initialIsLight) {
+    document.body.classList.add('light-mode');
+  }
+  updateThemeButton(initialIsLight);
+
+  // 버튼 클릭 시 테마 전환 및 차트 재렌더링
+  btnTheme.addEventListener('click', () => {
+    const isLight = document.body.classList.toggle('light-mode');
+    localStorage.setItem('multiomics_theme', isLight ? 'light' : 'dark');
+    updateThemeButton(isLight);
+
+    // 차트 축/눈금/격자선 색상을 새 테마에 맞춰 즉시 재그리기
+    if (state.analysisResults.length > 0) {
+      renderRankChart();
+      const currentGeneData = state.analysisResults.find(d => d.gene === state.selectedGene);
+      if (currentGeneData) {
+        renderDualAxisChart(currentGeneData);
+        renderScatterChart(currentGeneData);
+      }
+    }
+  });
+}
+
 // 7. 애플리케이션 엔트리 포인트 (초기화)
 window.addEventListener('DOMContentLoaded', () => {
-  // 1) SVG 아이콘 생성
+  // 1) [추가 기능 ⑤] 저장된 화면 테마 적용 및 아이콘 생성
+  initThemeToggle();
+
+  // 2) SVG 아이콘 생성
   lucide.createIcons();
 
-  // 2) 파일 이벤트 핸들러 활성화
+  // 3) 파일 이벤트 핸들러 활성화
   initFileEvents();
 
-  // 3) [추가 기능 ①] 퀵 스타트 가이드 모달 초기화
+  // 4) [추가 기능 ①] 퀵 스타트 가이드 모달 초기화
   initGuideModal();
 
-  // 4) [추가 기능 ④] 하단 차트 탭 전환 초기화
+  // 5) [추가 기능 ④] 하단 차트 탭 전환 초기화
   initChartTabs();
 
-  // 5) [추가 기능 ③] CSV 템플릿 다운로드 버튼 초기화
+  // 6) [추가 기능 ③] CSV 템플릿 다운로드 버튼 초기화
   initTemplateDownload();
 
-  // 6) 서버로부터 기본 데이터셋 로드 후 자동 분석 시작
+  // 7) 서버로부터 기본 데이터셋 로드 후 자동 분석 시작
   loadDefaultData();
 });

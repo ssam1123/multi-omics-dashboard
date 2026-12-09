@@ -4,12 +4,20 @@
 
 /* 1. 디자인 시스템 변수 정의 (CSS Custom Properties) */
 :root {
-  /* HSL 기반 세련된 컬러 펠레트 */
+  /* HSL 기반 세련된 컬러 팔레트 (다크 모드 기본) */
   --bg-base: hsl(222, 47%, 6%);             /* 극도로 짙은 밤색/남색 계열의 배경색 */
   --bg-panel: hsla(223, 33%, 12%, 0.7);     /* 글래스모피즘 효과를 입힌 투명 패널 색 */
   --bg-panel-hover: hsla(223, 33%, 15%, 0.85); /* 마우스 호버 시의 밝아진 패널 색 */
   --bg-card: hsla(223, 33%, 16%, 0.5);      /* 카드 요소 배경색 */
-  
+  --bg-surface-deep: hsla(223, 33%, 8%, 0.55); /* 테이블/기작 카드 내부 배경색 */
+  --bg-table-header: hsl(223, 33%, 10%);    /* 테이블 고정 헤더 배경색 */
+  --bg-citation-box: hsla(223, 33%, 4%, 0.5); /* PubMed 인용 박스 배경색 */
+  --bg-tab-group: hsla(223, 33%, 6%, 0.7);  /* 차트 탭 배경색 */
+  --bg-tooltip: hsl(222, 47%, 10%);         /* 툴팁 말풍선 배경색 */
+  --bg-modal-overlay: rgba(5, 8, 20, 0.85); /* 모달 뒷배경 오버레이 */
+  --bg-modal: hsl(222, 47%, 9%);            /* 가이드 모달 본체 배경색 */
+  --bg-glossary: hsla(223, 33%, 7%, 0.8);   /* 용어 사전 카드 배경색 */
+
   /* 포인트 및 차트 컬러 (네온 톤) */
   --color-rna: hsl(14, 100%, 63%);          /* Coral Red: 유전체(RNA-seq) 포인트 컬러 */
   --color-protein: hsl(190, 100%, 50%);      /* Neon Cyan: 단백질체 포인트 컬러 */
@@ -27,6 +35,16 @@
   /* 테두리 및 디바이더 */
   --border-color: hsla(220, 20%, 20%, 0.5);
   --border-glow: hsla(272, 85%, 65%, 0.2);
+  --table-row-border: hsla(220, 20%, 20%, 0.3);
+
+  /* 그림자 및 배경 오라 설정 */
+  --shadow-header: 0 4px 30px rgba(0, 0, 0, 0.4);
+  --shadow-panel: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  --shadow-card-hover: 0 4px 20px rgba(0, 0, 0, 0.4);
+  --shadow-inset: inset 0 0 20px rgba(0, 0, 0, 0.4);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px hsla(272, 85%, 65%, 0.1);
+  --orb-opacity: 0.15;
+  --orb-blend: screen;
   
   /* 반응형 트랜지션 타이밍 */
   --transition-speed: 0.3s;
@@ -34,6 +52,45 @@
   
   /* 글래스모피즘 블러 강도 */
   --blur-amount: 16px;
+}
+
+/* 밝은 모드(Light Mode) 전용 컬러 및 표면 변수 */
+body.light-mode {
+  --bg-base: hsl(216, 33%, 97%);
+  --bg-panel: hsla(0, 0%, 100%, 0.88);
+  --bg-panel-hover: hsla(0, 0%, 100%, 0.96);
+  --bg-card: hsl(214, 32%, 95%);
+  --bg-surface-deep: hsl(0, 0%, 100%);
+  --bg-table-header: hsl(214, 32%, 92%);
+  --bg-citation-box: hsl(214, 32%, 96%);
+  --bg-tab-group: hsl(214, 28%, 90%);
+  --bg-tooltip: hsl(0, 0%, 100%);
+  --bg-modal-overlay: rgba(15, 23, 42, 0.45);
+  --bg-modal: hsl(0, 0%, 100%);
+  --bg-glossary: hsl(214, 32%, 96%);
+
+  --color-rna: hsl(14, 88%, 50%);
+  --color-protein: hsl(194, 88%, 35%);
+  --color-accent: hsl(272, 72%, 50%);
+  --color-success: hsl(142, 65%, 32%);
+  --color-warning: hsl(38, 92%, 42%);
+  --color-danger: hsl(350, 82%, 48%);
+
+  --color-text-primary: hsl(222, 47%, 14%);
+  --color-text-secondary: hsl(220, 20%, 34%);
+  --color-text-muted: hsl(220, 14%, 46%);
+
+  --border-color: hsla(220, 20%, 72%, 0.65);
+  --border-glow: hsla(272, 72%, 50%, 0.25);
+  --table-row-border: hsla(220, 20%, 82%, 0.7);
+
+  --shadow-header: 0 4px 20px rgba(15, 23, 42, 0.08);
+  --shadow-panel: 0 8px 28px rgba(15, 23, 42, 0.07);
+  --shadow-card-hover: 0 6px 20px rgba(15, 23, 42, 0.1);
+  --shadow-inset: inset 0 0 14px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 20px 60px rgba(15, 23, 42, 0.22), 0 0 0 1px hsla(272, 72%, 50%, 0.15);
+  --orb-opacity: 0.1;
+  --orb-blend: multiply;
 }
 
 /* 2. 전역 스타일 초기화 및 기본 렌더링 최적화 */
@@ -51,6 +108,7 @@ body {
   overflow-x: hidden;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* 타이틀용 서체 Outfit 적용 */
@@ -75,8 +133,8 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
   position: absolute;
   border-radius: 50%;
   filter: blur(100px);
-  opacity: 0.15;
-  mix-blend-mode: screen;
+  opacity: var(--orb-opacity);
+  mix-blend-mode: var(--orb-blend);
   animation: floatOrb 20s infinite alternate ease-in-out;
 }
 
@@ -121,9 +179,9 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
   padding: 1rem 1.5rem;
   background: var(--bg-panel);
   backdrop-filter: blur(var(--blur-amount));
-  border: 1px border-color solid var(--border-color);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-header);
 }
 
 .header-logo {
@@ -188,7 +246,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 /* 5. 3단 대시보드 그리드 시스템 */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: 350px 1fr 380px;
+  grid-template-columns: 440px 1fr 360px;
   gap: 1.5rem;
   flex: 1;
 }
@@ -203,7 +261,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-panel);
   transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
 }
 
@@ -388,15 +446,17 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 
 .table-container {
   overflow-y: auto;
+  overflow-x: auto;
   border-radius: 10px;
   border: 1px solid var(--border-color);
-  background: hsla(223, 33%, 8%, 0.5);
+  background: var(--bg-surface-deep);
   flex: 1;
 }
 
 /* 테이블 내부 스크롤바 커스텀 */
 .table-container::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 .table-container::-webkit-scrollbar-track {
   background: transparent;
@@ -413,25 +473,27 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .gene-table th {
   position: sticky;
   top: 0;
-  background: hsl(223, 33%, 10%);
-  padding: 0.75rem 0.8rem;
+  background: var(--bg-table-header);
+  padding: 0.68rem 0.52rem;
   font-weight: 600;
   color: var(--color-text-secondary);
   border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
   z-index: 1;
 }
 
 .gene-table td {
-  padding: 0.75rem 0.8rem;
-  border-bottom: 1px solid hsla(220, 20%, 20%, 0.3);
+  padding: 0.68rem 0.52rem;
+  border-bottom: 1px solid var(--table-row-border);
   color: var(--color-text-primary);
   font-family: 'Inter', sans-serif;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s;
 }
@@ -492,7 +554,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 
 .chart-card:hover {
   border-color: var(--border-color);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .primary-chart-card:hover::before {
@@ -554,14 +616,14 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 
 /* 8. 우측 패널 (AI & 생물학적 기작 매핑) 스타일 */
 .mechanism-card {
-  background: hsla(223, 33%, 8%, 0.6);
+  background: var(--bg-surface-deep);
   border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+  box-shadow: var(--shadow-inset);
   flex: 1;
   overflow-y: auto;
 }
@@ -704,7 +766,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 }
 
 .citation-box {
-  background: hsla(223, 33%, 4%, 0.5);
+  background: var(--bg-citation-box);
   border: 1px dashed var(--border-color);
   border-radius: 10px;
   padding: 0.85rem;
@@ -735,7 +797,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 }
 
 .citation-link:hover {
-  color: hsl(190, 100%, 65%);
+  color: var(--color-accent);
   text-decoration: underline;
 }
 
@@ -789,7 +851,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 /* 10. 반응형 미디어 쿼리 (Responsive Layout) */
 @media (max-width: 1400px) {
   .dashboard-grid {
-    grid-template-columns: 320px 1fr;
+    grid-template-columns: 440px 1fr;
     grid-template-rows: auto auto;
   }
   
@@ -861,7 +923,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
   transform: translateX(-50%);
   width: 220px;
   padding: 0.6rem 0.8rem;
-  background: hsl(222, 47%, 10%);
+  background: var(--bg-tooltip);
   color: var(--color-text-primary);
   font-size: 0.75rem;
   font-weight: 400;
@@ -869,7 +931,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
   line-height: 1.45;
   border-radius: 8px;
   border: 1px solid hsla(272, 85%, 65%, 0.3);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-panel);
   opacity: 0;            /* 기본적으로 숨겨진 상태 */
   pointer-events: none;  /* 말풍선에 마우스가 닿아도 이벤트 발생 안 함 */
   white-space: normal;
@@ -892,7 +954,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 .modal-overlay {
   position: fixed;
   inset: 0; /* top/right/bottom/left: 0 의 축약형 */
-  background: rgba(5, 8, 20, 0.85);
+  background: var(--bg-modal-overlay);
   backdrop-filter: blur(8px);
   z-index: 1000;
   display: flex;
@@ -914,14 +976,14 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 
 /* 모달 박스 본체 */
 .modal-box {
-  background: hsl(222, 47%, 9%);
+  background: var(--bg-modal);
   border: 1px solid hsla(272, 85%, 65%, 0.3);
   border-radius: 20px;
   width: 100%;
   max-width: 680px;
   max-height: 90vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 0 1px hsla(272, 85%, 65%, 0.1);
+  box-shadow: var(--shadow-modal);
   animation: slideUpModal 0.3s var(--transition-bounce);
 }
 
@@ -1050,7 +1112,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 
 /* 용어 사전 섹션 */
 .guide-glossary {
-  background: hsla(223, 33%, 7%, 0.8);
+  background: var(--bg-glossary);
   border: 1px dashed var(--border-color);
   border-radius: 12px;
   padding: 1.25rem;
@@ -1141,7 +1203,39 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 .header-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+/* [추가 기능 ⑤] 다크 모드 / 밝은 모드 전환 버튼 스타일 */
+.btn-theme-toggle {
+  background: var(--bg-card);
+  color: var(--color-text-primary);
+  border: 1px solid var(--border-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  gap: 0.4rem;
+  transition: all var(--transition-speed);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-theme-toggle:hover {
+  border-color: var(--color-protein);
+  background: hsla(190, 100%, 50%, 0.12);
+}
+
+.btn-theme-toggle i {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-warning);
+}
+
+body.light-mode .btn-theme-toggle i {
+  color: var(--color-accent);
 }
 
 /* 가이드 버튼 스타일 */
@@ -1225,7 +1319,7 @@ h1, h2, h3, h4, .section-title, .gene-main-badge {
 .chart-tab-group {
   display: flex;
   gap: 0.35rem;
-  background: hsla(223, 33%, 6%, 0.7);
+  background: var(--bg-tab-group);
   padding: 0.3rem;
   border-radius: 10px;
   border: 1px solid var(--border-color);
